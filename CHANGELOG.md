@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Releases are tag-driven: a `v*` git tag is the only path to npm.
 
+## [0.4.2] - 2026-12-10
+
+### Fixed
+- **The root-scope idempotence guard no longer crashes on the dsh alpha host line.** cordis 4.2.0-alpha.x (shipped by `dsh@0.2.3-alpha.4`) moved the application root from the plain `ctx.root` property to the symbol key `ctx[Context.root]` = `Symbol.for('cordis.root')`; on alpha, reading the undeclared string property goes through the context proxy's reject branch and throws `cannot get property "root" without inject`. dsh-tui-pi mounts this plugin from its bundle patch, so that one read killed the whole plugin tree on alpha (`failed to apply loader entry`). `src/root-context.ts` adds an additive accessor that reads the global symbol first, then falls back to the plain property inside a try/catch, and returns `undefined` on hosts carrying neither shape (the caller keeps its existing fall back to the plugin's own context). No new runtime dependency and no rc-path deletion: both host lines keep working. Regression: `test/root-context.test.mjs` covers rc-only, alpha-only, alpha-with-throwing-getter and neither-shape contexts; real-host boot smoke PASS on both `0.2.2-rc.5` and `0.2.3-alpha.4`.
+
 ## [Unreleased]
 
 ### Added

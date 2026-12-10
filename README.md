@@ -26,7 +26,9 @@ of a `/model` + per-agent tour.
 dsh plugin --profile <your-profile> add @aiwayds/dsh-profile-switch
 ```
 
-Requires dsh ≥ **0.2.0-rc.2** (the peer-dependency floor). The plugin ships
+Requires dsh ≥ **0.2.0-rc.2** (the peer-dependency floor). Both the rc/stable
+line (`ctx.root`) and the alpha line (`ctx[Context.root]`, cordis 4.2.0-alpha)
+are supported; the root accessor detects the host shape automatically. The plugin ships
 localized Plugin-Manager metadata (`locale/en.json` / `locale/zh.json`) and
 an `icon.svg`, so it renders with a proper title, description and icon in
 the host's Plugin Manager.
