@@ -38,6 +38,7 @@
  */
 
 import type { Context } from '@deepseek-ai/cordis'
+import { applicationRoot } from './root-context.ts'
 import { registerProfileCommands } from './commands.ts'
 
 export const name = 'dsh-profile-switch'
@@ -65,7 +66,7 @@ const MOUNTED_KEY = 'dsh-profile-switch:mounted'
 export { MOUNTED_KEY }
 
 export function apply(ctx: Context): void {
-  const root = ctx.root ?? ctx
+  const root = applicationRoot(ctx) ?? ctx
   if (root.get(MOUNTED_KEY) === true) return
   root.provide(MOUNTED_KEY, true)
   registerProfileCommands(ctx)
