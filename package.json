@@ -1,6 +1,6 @@
 {
   "name": "@aiwayds/dsh-profile-switch",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "description": "dsh plugin: switch named model profiles (default model, think level, per-subagent models) interactively via the host ask-user flow — one implementation for the TUI and web surfaces, a clean fast-fail on headless",
   "type": "module",
   "main": "lib/index.js",
@@ -65,10 +65,10 @@
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "4.2.0",
-    "@deepseek-ai/dsh-agent": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-commands": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-llm": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-user-questions": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-agent": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-commands": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-llm": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-user-questions": "0.3.0-rc.2",
     "@types/node": "^24.0.0",
     "typescript": "^5.9.0"
   },
