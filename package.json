@@ -1,7 +1,7 @@
 {
   "name": "@aiwayds/dsh-profile-switch",
   "version": "0.4.4",
-  "description": "dsh plugin: switch named model profiles (default model, think level, per-subagent models) interactively via the host ask-user flow — one implementation for the TUI and web surfaces, a clean fast-fail on headless",
+  "description": "Named model profiles for dsh: switch default model, think level and per-subagent models per workspace in one command.",
   "type": "module",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
@@ -32,7 +32,8 @@
     "src",
     "docs",
     "icon.svg",
-    "locale/*.json"
+    "locale/*.json",
+    "detail"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
