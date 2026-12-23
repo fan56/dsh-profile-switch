@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Releases are tag-driven: a `v*` git tag is the only path to npm.
 
+## 0.4.7 (2026-12-23)
+
+### Added
+- **Optional Tier-A `ctx.uiSurface` integration (ADR-0015)** (`src/ui-surface.ts`): zero-dependency, structurally typed integration probed via `ctx.get?.('uiSurface') ?? ctx.uiSurface` and scoped with `forPlugin('@aiwayds/dsh-profile-switch')`. Registers the `profile` status pill (active bound profile name) and `profiles` panel (`Model Profiles`) with profile table/badges/kv blocks, `refresh` action, and one-click profile switch actions reusing the existing `applyProfileToTree` flow. Hooks `/profile-switch ui` to open the panel (or return a plain-text fallback when `ctx.uiSurface` is absent) and disposes cleanly on unload. Returns a safe no-op handle when absent.
+
 ## 0.4.4 (2026-12-15)
 
 ### Changed

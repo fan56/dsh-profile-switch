@@ -400,6 +400,57 @@ function boundNameOf(svc: ProfileFlowServices, doc: ModelProfilesDoc): string | 
 // ------------------------------------------------------------- /profile-switch --
 
 /**
+ * Apply a named profile to the current tree: live default-model switch when a
+ * channel exists, `.dsh-profile` pin binding (refusing hand-edited files), and
+ * the informational `doc.current` pointer. Shared by `/profile-switch` and the
+ * optional Tier-A `ctx.uiSurface` one-click switch action.
+ */
+export function applyProfileToTree(
+  svc: Pick<ProfileFlowServices, 'cwd' | 'applyLive' | 'bindTree' | 'saveDoc'>,
+  doc: ModelProfilesDoc,
+  profileName: string,
+): FlowResult {
+  const profile = findProfile(doc, profileName)
+  if (profile === undefined) return failure(`no profile named "${profileName}" — the store changed under the wizard`)
+
+  const parts: string[] = []
+  let modelText = 'model unchanged'
+  if (profile.defaultModel !== undefined) {
+    const live = svc.applyLive(profile.defaultModel)
+    modelText = live.live
+      ? formatProfileRoute(profile.defaultModel)
+      : `next session: ${formatProfileRoute(profile.defaultModel)}`
+    if (live.note !== undefined) parts.push(`⚠ ${live.note}`)
+  }
+
+  // Bind the tree BEFORE reporting: an ancestor pin would otherwise keep
+  // winning at assembly while the summary claims the switch took. A
+  // hand-decorated pin file is refused by bindTree — surfaced, never
+  // clobbered.
+  const ancestor = readNearestProfilePin(svc.cwd())
+  const pinError = svc.bindTree(profile.name)
+  if (pinError !== undefined) {
+    parts.push(`⚠ ${pinError}`)
+  } else if (
+    ancestor !== undefined
+    && ancestor.path !== join(svc.cwd(), PROFILE_PIN_FILE)
+    && ancestor.name.toLowerCase() !== profile.name.toLowerCase()
+  ) {
+    parts.push(`overrides ancestor pin "${ancestor.name}"`)
+  }
+
+  doc.current = profile.name
+  const saveError = svc.saveDoc(doc)
+  if (saveError !== undefined) parts.push(`⚠ profile not saved: ${saveError}`)
+
+  parts.unshift(
+    `Profile → ${profile.name} · ${modelText} · agent values compose per-workspace at spawn`,
+    pinError === undefined ? `pinned this tree (${PROFILE_PIN_FILE})` : '',
+  )
+  return success(parts.filter(part => part !== '').join(' · '))
+}
+
+/**
  * `/profile-switch`: one question — which profile this tree binds to — then
  * the apply: live default-model switch when a channel exists, the
  * `.dsh-profile` tree binding (the workspace-scoped persistence), and the
@@ -443,44 +494,7 @@ export async function runProfileSwitch(svc: ProfileFlowServices): Promise<FlowRe
         : failure(unbindError)
     }
 
-    const profile = findProfile(doc, picked)
-    if (profile === undefined) return failure(`no profile named "${picked}" — the store changed under the wizard`)
-
-    const parts: string[] = []
-    let modelText = 'model unchanged'
-    if (profile.defaultModel !== undefined) {
-      const live = svc.applyLive(profile.defaultModel)
-      modelText = live.live
-        ? formatProfileRoute(profile.defaultModel)
-        : `next session: ${formatProfileRoute(profile.defaultModel)}`
-      if (live.note !== undefined) parts.push(`⚠ ${live.note}`)
-    }
-
-    // Bind the tree BEFORE reporting: an ancestor pin would otherwise keep
-    // winning at assembly while the summary claims the switch took. A
-    // hand-decorated pin file is refused by bindTree — surfaced, never
-    // clobbered.
-    const ancestor = readNearestProfilePin(svc.cwd())
-    const pinError = svc.bindTree(profile.name)
-    if (pinError !== undefined) {
-      parts.push(`⚠ ${pinError}`)
-    } else if (
-      ancestor !== undefined
-      && ancestor.path !== join(svc.cwd(), PROFILE_PIN_FILE)
-      && ancestor.name.toLowerCase() !== profile.name.toLowerCase()
-    ) {
-      parts.push(`overrides ancestor pin "${ancestor.name}"`)
-    }
-
-    doc.current = profile.name
-    const saveError = svc.saveDoc(doc)
-    if (saveError !== undefined) parts.push(`⚠ profile not saved: ${saveError}`)
-
-    parts.unshift(
-      `Profile → ${profile.name} · ${modelText} · agent values compose per-workspace at spawn`,
-      pinError === undefined ? `pinned this tree (${PROFILE_PIN_FILE})` : '',
-    )
-    return success(parts.filter(part => part !== '').join(' · '))
+    return applyProfileToTree(svc, doc, picked)
   } catch (error) {
     return flowFailure(error)
   }

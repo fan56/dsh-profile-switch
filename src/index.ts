@@ -39,7 +39,28 @@
 
 import type { Context } from '@deepseek-ai/cordis'
 import { applicationRoot } from './root-context.ts'
-import { registerProfileCommands } from './commands.ts'
+import { readProfilesUiSnapshot, registerProfileCommands, switchProfileByName } from './commands.ts'
+import { mountUiSurface } from './ui-surface.ts'
+
+export {
+  buildProfilesPanelActions,
+  buildProfilesPanelBlocks,
+  buildProfilesStatusSpec,
+  formatProfilesTextFallback,
+  mountUiSurface,
+  resolveUiSurface,
+} from './ui-surface.ts'
+export type {
+  MountedUiSurface,
+  ProfilesUiSnapshot,
+  UiActionSpec,
+  UiBlockSpec,
+  UiDisposable,
+  UiPanelRegistration,
+  UiStatusSpec,
+  UiSurfaceLike,
+  UiTone,
+} from './ui-surface.ts'
 
 export const name = 'dsh-profile-switch'
 
@@ -69,5 +90,13 @@ export function apply(ctx: Context): void {
   const root = applicationRoot(ctx) ?? ctx
   if (root.get(MOUNTED_KEY) === true) return
   root.provide(MOUNTED_KEY, true)
-  registerProfileCommands(ctx)
+  const ui = mountUiSurface({
+    ctx,
+    snapshot: () => readProfilesUiSnapshot(),
+    onSwitch: profileName => switchProfileByName(ctx, profileName),
+  })
+  registerProfileCommands(ctx, ui)
+  if (ui.active) {
+    ctx.effect(() => () => ui.dispose(), 'dsh-profile-switch: dispose ui surface')
+  }
 }
