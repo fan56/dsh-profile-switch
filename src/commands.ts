@@ -35,13 +35,20 @@ import {
   type ProfileModelRoute,
 } from './model-profiles.ts'
 import {
+  applyProfileToTree,
   runProfileConfig,
   runProfileSwitch,
   type EffortEntry,
+  type FlowResult,
   type ModelEntry,
   type ProfileFlowServices,
   type ProviderEntry,
 } from './flows.ts'
+import {
+  formatProfilesTextFallback,
+  type MountedUiSurface,
+  type ProfilesUiSnapshot,
+} from './ui-surface.ts'
 
 /** The llm catalog surface this plugin reads, structurally narrowed. */
 interface LlmCatalog {
@@ -93,6 +100,75 @@ function routeToSelection(route: ProfileModelRoute): ModelSelection {
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
+}
+
+function applyLiveRoute(
+  ctx: Context,
+  agent: Agent | undefined,
+  route: ProfileModelRoute,
+): { live: boolean; note?: string } {
+  const safeGet = <T>(key: string): T | undefined => {
+    try {
+      return (ctx as unknown as { get?(name: string): unknown }).get?.(key) as T | undefined
+    } catch {
+      return undefined
+    }
+  }
+  try {
+    const bridge = safeGet<TuiSelectionBridge>('dshTuiModelSelection')
+    if (bridge !== undefined) {
+      bridge.apply(route)
+      return { live: true }
+    }
+  } catch (error) {
+    return { live: false, note: `live switch failed: ${messageOf(error)}` }
+  }
+  if (agent !== undefined) {
+    try {
+      const controller = safeGet<SessionControllerLike>('sessionController')
+      if (controller !== undefined) {
+        controller.selectForNextRequest(agent, routeToSelection(route))
+        return { live: true }
+      }
+    } catch (error) {
+      return { live: false, note: `live switch failed: ${messageOf(error)}` }
+    }
+  }
+  return {
+    live: false,
+    note: 'no live-selection channel on this surface — the default model applies from the next session in this tree',
+  }
+}
+
+/** Read the current workspace snapshot for the optional Tier-A UI surface. */
+export function readProfilesUiSnapshot(cwd: string = process.cwd()): ProfilesUiSnapshot {
+  const doc = loadModelProfiles(modelProfilesPath())
+  const bound = boundProfileName(doc, cwd)
+  return {
+    cwd,
+    ...(bound !== undefined ? { bound } : {}),
+    ...(doc.current !== undefined ? { current: doc.current } : {}),
+    profiles: doc.profiles,
+  }
+}
+
+/** Switch the current tree to a named profile without an ask-user prompt. */
+export function switchProfileByName(
+  ctx: Context,
+  profileName: string,
+  cwd: string = process.cwd(),
+): FlowResult {
+  const doc = loadModelProfiles(modelProfilesPath())
+  return applyProfileToTree(
+    {
+      cwd: () => cwd,
+      applyLive: route => applyLiveRoute(ctx, undefined, route),
+      bindTree: name => bindWorkspaceProfile(cwd, name),
+      saveDoc: next => saveModelProfiles(modelProfilesPath(), next),
+    },
+    doc,
+    profileName,
+  )
 }
 
 /**
@@ -163,32 +239,7 @@ export function makeServices(ctx: Context, agent: Agent | undefined, signal: Abo
       return undefined
     },
 
-    applyLive: route => {
-      try {
-        const bridge = tuiBridge()
-        if (bridge !== undefined) {
-          bridge.apply(route)
-          return { live: true }
-        }
-      } catch (error) {
-        return { live: false, note: `live switch failed: ${messageOf(error)}` }
-      }
-      if (agent !== undefined) {
-        try {
-          const controller = sessionController()
-          if (controller !== undefined) {
-            controller.selectForNextRequest(agent, routeToSelection(route))
-            return { live: true }
-          }
-        } catch (error) {
-          return { live: false, note: `live switch failed: ${messageOf(error)}` }
-        }
-      }
-      return {
-        live: false,
-        note: 'no live-selection channel on this surface — the default model applies from the next session in this tree',
-      }
-    },
+    applyLive: route => applyLiveRoute(ctx, agent, route),
 
     registryDetected: () => probeRegistry(),
 
@@ -214,16 +265,33 @@ export function makeServices(ctx: Context, agent: Agent | undefined, signal: Abo
  * `/profile-switch` on a fresh TUI works and lands on the session it
  * created.
  */
-export function registerProfileCommands(ctx: Context): void {
+export function registerProfileCommands(ctx: Context, ui?: MountedUiSurface): void {
   ctx.effect(() => ctx.commands.register({
     name: 'profile-switch',
     description: 'Switch the model profile for this workspace (default model, think level, subagent models) via interactive questions',
-    handler: async invocation => runProfileSwitch(makeServices(ctx, invocation.agent, invocation.signal)) as Promise<CommandResult>,
+    input: { hint: '[ui]' },
+    handler: async invocation => {
+      const raw = (invocation.rawInput ?? '').trim().toLowerCase()
+      if (raw === 'ui' || raw === 'panel') {
+        if (ui?.active) {
+          ui.openPanel()
+          return { kind: 'success', text: 'Opened Model Profiles panel.' } as CommandResult
+        }
+        return { kind: 'success', text: formatProfilesTextFallback(readProfilesUiSnapshot()) } as CommandResult
+      }
+      const res = await runProfileSwitch(makeServices(ctx, invocation.agent, invocation.signal))
+      if (res.kind === 'success') ui?.refresh()
+      return res as CommandResult
+    },
   }), 'dsh-profile-switch: /profile-switch')
 
   ctx.effect(() => ctx.commands.register({
     name: 'profile-cfg',
     description: 'Configure model profiles (new, edit, save-current, rename, delete) via interactive questions',
-    handler: async invocation => runProfileConfig(makeServices(ctx, invocation.agent, invocation.signal)) as Promise<CommandResult>,
+    handler: async invocation => {
+      const res = await runProfileConfig(makeServices(ctx, invocation.agent, invocation.signal))
+      if (res.kind === 'success') ui?.refresh()
+      return res as CommandResult
+    },
   }), 'dsh-profile-switch: /profile-cfg')
 }

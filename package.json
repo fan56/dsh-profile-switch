@@ -1,6 +1,6 @@
 {
   "name": "@aiwayds/dsh-profile-switch",
-  "version": "0.4.4",
+  "version": "0.4.7",
   "description": "Named model profiles for dsh: switch default model, think level and per-subagent models per workspace in one command.",
   "type": "module",
   "main": "lib/index.js",
