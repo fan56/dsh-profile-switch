@@ -6,7 +6,6 @@
   **Named model profiles for [dsh](https://www.npmjs.com/package/@deepseek-ai/dsh) — switch the default model, think level and per-subagent models of a workspace in one command.**
 
   [![npm version](https://img.shields.io/npm/v/@aiwayds/dsh-profile-switch.svg?label=npm)](https://www.npmjs.com/package/@aiwayds/dsh-profile-switch)
-  [![license](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/fan56/dsh-profile-switch/blob/main/LICENSE)
   [![dsh](https://img.shields.io/badge/dsh-%3E%3D0.3.0--rc.1-2A7BFF.svg)](https://www.npmjs.com/package/@deepseek-ai/dsh)
   [![CI](https://github.com/fan56/dsh-profile-switch/actions/workflows/ci.yml/badge.svg)](https://github.com/fan56/dsh-profile-switch/actions/workflows/ci.yml)
 
@@ -59,4 +58,4 @@ Command reference, store schema, pin-file rules, surface behavior and the tui-pi
 
 ## License
 
-MIT.
+Licensed under the [Apache 2.0-NC License](./LICENSE) (identifier: LicenseRef-Apache-2.0-NC; NC = No Claude, not Non-Commercial). Source-available, not OSI-approved open source. The license text comes from [try-works/apachenc](https://github.com/try-works/apachenc) with its optional automated-agent notice removed. Copyright 2026 fan56.
