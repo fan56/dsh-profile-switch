@@ -6,7 +6,6 @@
   **[dsh](https://www.npmjs.com/package/@deepseek-ai/dsh) 的命名模型配置档插件 —— 一条命令切换整个工作区的默认模型、思考等级与子代理模型。**
 
   [![npm version](https://img.shields.io/npm/v/@aiwayds/dsh-profile-switch.svg?label=npm)](https://www.npmjs.com/package/@aiwayds/dsh-profile-switch)
-  [![license](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/fan56/dsh-profile-switch/blob/main/LICENSE)
   [![dsh](https://img.shields.io/badge/dsh-%3E%3D0.3.0--rc.1-2A7BFF.svg)](https://www.npmjs.com/package/@deepseek-ai/dsh)
   [![CI](https://github.com/fan56/dsh-profile-switch/actions/workflows/ci.yml/badge.svg)](https://github.com/fan56/dsh-profile-switch/actions/workflows/ci.yml)
 
@@ -59,4 +58,4 @@ dsh plugin --profile <your-profile> add @aiwayds/dsh-profile-switch
 
 ## 许可
 
-MIT。
+本项目基于 [Apache 2.0-NC 许可证](./LICENSE) 发布（标识：LicenseRef-Apache-2.0-NC；NC 指 No Claude，不是 Non-Commercial）。该许可证为 source-available 许可，不是 OSI 认可的开源许可证。许可证文本取自 [try-works/apachenc](https://github.com/try-works/apachenc)，仅删去了其中可选的自动化代理提示段。Copyright 2026 fan56。
