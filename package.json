@@ -1,6 +1,6 @@
 {
   "name": "@aiwayds/dsh-profile-switch",
-  "version": "0.4.7",
+  "version": "0.5.0",
   "description": "Named model profiles for dsh: switch default model, think level and per-subagent models per workspace in one command.",
   "type": "module",
   "main": "lib/index.js",
@@ -46,10 +46,10 @@
     "prepare": "node scripts/link-dsh-closure.mjs"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-agent": ">=0.3.0-rc.1 <0.4.0",
-    "@deepseek-ai/dsh-commands": ">=0.3.0-rc.1 <0.4.0",
-    "@deepseek-ai/dsh-llm": ">=0.3.0-rc.1 <0.4.0",
-    "@deepseek-ai/dsh-user-questions": ">=0.3.0-rc.1 <0.4.0"
+    "@deepseek-ai/dsh-agent": ">=0.4.0-rc.1 <0.5.0",
+    "@deepseek-ai/dsh-commands": ">=0.4.0-rc.1 <0.5.0",
+    "@deepseek-ai/dsh-llm": ">=0.4.0-rc.1 <0.5.0",
+    "@deepseek-ai/dsh-user-questions": ">=0.4.0-rc.1 <0.5.0"
   },
   "peerDependenciesMeta": {
     "@deepseek-ai/dsh-agent": {
@@ -66,11 +66,11 @@
     }
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "4.2.0",
-    "@deepseek-ai/dsh-agent": "0.3.0-rc.2",
-    "@deepseek-ai/dsh-commands": "0.3.0-rc.2",
-    "@deepseek-ai/dsh-llm": "0.3.0-rc.2",
-    "@deepseek-ai/dsh-user-questions": "0.3.0-rc.2",
+    "@deepseek-ai/cordis": "4.3.0",
+    "@deepseek-ai/dsh-agent": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-commands": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-llm": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-user-questions": "0.4.0-rc.1",
     "@types/node": "^24.0.0",
     "typescript": "^5.9.0"
   },
